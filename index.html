@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For BUNTY 😁❤️</title>
+<style>
+    * { box-sizing: border-box; }
+  body {
+    margin:0; height:100vh; display:flex; justify-content:center; align-items:center;
+    background: linear-gradient(135deg, #ffeef5, #ffd6e8);
+    font-family:'Segoe UI',sans-serif; overflow:hidden; color:#333;
+  }
+ .screen { position:absolute; text-align:center; display:none; width:100%; padding:20px; }
+ .active { display:block; }
+
+  #countdown { font-size:5rem; color:#ff4f81; font-weight:700; }
+
+  #lovePrompt h1 { font-size:2.5rem; color:#d63384; margin-bottom:40px; }
+ .btn { padding:12px 30px; font-size:1.2rem; border:none; border-radius:25px; cursor:pointer; margin:10px; transition:0.2s; }
+  #yesBtn { background:#ff4f81; color:white; }
+  #noBtn { background:#ff6b81; color:white; position:absolute; }
+
+  #gameArea { width:100vw; height:80vh; position:relative; margin-top:20px; }
+ .butterfly {
+    position:absolute; width:50px; height:50px; cursor:pointer; font-size:2.5rem;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+
+ .message { font-size:1.4rem; color:#444; margin:15px auto; max-width:600px; animation:fadeIn 0.8s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+
+  #birthday { font-size:2.5rem; color:#ff4f81; }
+  #finalMsg { font-size:2rem; }
+  #confetti { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div id="countdown" class="screen active">11:59:59</div>
+
+<div id="lovePrompt" class="screen">
+  <h1>Do you love me? 🥺</h1>
+  <button id="yesBtn" class="btn">Yes</button>
+  <button id="noBtn" class="btn">No</button>
+</div>
+
+<div id="game" class="screen">
+  <p class="message">Catch the butterflies 🦋</p>
+  <div id="gameArea"></div>
+</div>
+
+<div id="birthday" class="screen">
+  <p>🎂 Happy Birthday BUNTY💖</p>
+  <p class="message">You mean more than words can say... and I'm really lucky to have you ✨</p>
+  <p class="message">Will you be with mee? 💜</p>
+</div>
+
+<div id="finalMsg" class="screen">
+  <p>I Love You ❤️</p>
+  <p style="font-size:1rem;color:#555;margin-top:20px;">Gpay 2000 😅</p>
+</div>
+
+<script>
+const screens = document.querySelectorAll('.screen');
+function show(id){
+  screens.forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// 1. Countdown - 5 seconds for demo
+let count = 5;
+const countdownEl = document.getElementById('countdown');
+let timer = setInterval(() => {
+  let h = '00', m = '00', s = String(count).padStart(2,'0');
+  countdownEl.textContent = `${h}:${m}:${s}`;
+  count--;
+  if(count < 0){
+    clearInterval(timer);
+    show('lovePrompt');
+    positionNoBtn();
+  }
+}, 1000);
+
+// 2. Moving No button
+const noBtn = document.getElementById('noBtn');
+function positionNoBtn(){
+  const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+  const maxY = window.innerHeight - noBtn.offsetHeight - 100;
+  noBtn.style.left = Math.random() * maxX + 'px';
+  noBtn.style.top = 150 + Math.random() * maxY + 'px';
+}
+noBtn.addEventListener('mouseover', positionNoBtn);
+noBtn.addEventListener('touchstart', positionNoBtn);
+
+// 3. Yes button -> Game
+const yesBtn = document.getElementById('yesBtn');
+const gameArea = document.getElementById('gameArea');
+const messages = [
+  "I don't say this enough... but I really love you ❤️",
+  "You made my normal days feel special... just by being there ✨",
+  "I know I mess up sometimes... and I'm really sorry for that 🥺",
+  "But no matter what... I always choose you ❤️"
+];
+let msgIndex = 0;
+
+yesBtn.addEventListener('click', () => {
+  show('game');
+  spawnButterflies();
+});
+
+function spawnButterflies(){
+  gameArea.innerHTML = '';
+  for(let i=0;i<6;i++){
+    const bf = document.createElement('div');
+    bf.className='butterfly';
+    bf.textContent = '🦋';
+    bf.style.left = Math.random()*80 + '%';
+    bf.style.top = Math.random()*70 + '%';
+    bf.style.animationDelay = i*0.3 + 's';
+    bf.addEventListener('click', () => {
+      bf.remove();
+      showMessage();
+    });
+    gameArea.appendChild(bf);
+  }
+}
+
+function showMessage(){
+  if(msgIndex < messages.length){
+    const m = document.createElement('p');
+    m.className='message';
+    m.textContent = messages[msgIndex++];
+    document.getElementById('game').appendChild(m);
+  }
+  if(msgIndex === messages.length){
+    setTimeout(()=> {
+      show('birthday');
+      setTimeout(()=> {
+        show('finalMsg');
+        launchConfetti();
+      }, 4000);
+    }, 1500);
+  }
+}
+
+// 4. Simple confetti
+function launchConfetti(){
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  let pieces = Array.from({length:100}, () => ({
+    x: Math.random()*canvas.width, y: -10, r: Math.random()*4+2,
+    d: Math.random()*100+50, color: `hsl(${Math.random()*360},100%,50%)`, tilt: Math.random()*10-10
+  }));
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fillStyle=p.color; ctx.fill();
+      p.y += 3; p.x += Math.sin(p.d)*2;
+    });
+    if(pieces[0].y < canvas.height) requestAnimationFrame(draw);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
